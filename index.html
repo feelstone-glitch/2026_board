@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎉 우리반 만능 교실 프로그램 (명단 업로드형) 🎉</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: #f0f7ff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 32px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        /* 파일 업로드 바 스타일 */
+        .upload-bar {
+            background-color: #dfe6e9;
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .upload-bar label {
+            font-weight: bold;
+            color: #2d3436;
+        }
+        .file-input {
+            font-size: 14px;
+        }
+
+        /* 메인 레이아웃: 화면 3등분 */
+        .main-container {
+            display: flex;
+            width: 100%;
+            max-width: 1400px;
+            gap: 15px;
+            flex-grow: 1;
+        }
+        /* 각 섹션 공통 스타일 */
+        .section {
+            flex: 1;
+            background-color: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #34495e;
+            margin-top: 0;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #eee;
+            width: 100%;
+            text-align: center;
+        }
+        /* [1. 왼쪽] 랜덤 뽑기 스타일 */
+        #result-box {
+            width: 100%;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 3px dashed #74b9ff;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            background-color: #f9fbfd;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        #message {
+            font-size: 16px;
+            color: #0984e3;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        #name {
+            font-size: 36px;
+            font-weight: bold;
+            color: #d63031;
+        }
+        .info {
+            font-size: 15px;
+            color: #636e72;
+            margin-bottom: 25px;
+        }
+        /* [2. 중앙] 선착순 스타일 */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-height: 450px;
+            overflow-y: auto; /* 인원이 많아지면 스크롤 바 생성 */
+            padding-right: 5px;
+        }
+        .student-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #dfe6e9;
+            border-radius: 12px;
+            padding: 10px 5px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #2d3436;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 65px;
+        }
+        .student-btn:hover {
+            background-color: #e8f4fd;
+            border-color: #74b9ff;
+        }
+        .student-btn.active {
+            background-color: #e3faf2;
+            border-color: #2ecc71;
+            color: #27ae60;
+        }
+        .rank-badge {
+            margin-top: 4px;
+            font-size: 13px;
+            color: #e67e22;
+            font-weight: 800;
+            background-color: #fff3e0;
+            padding: 2px 6px;
+            border-radius: 20px;
+            border: 1px solid #ffe0b2;
+        }
+        /* [3. 오른쪽] 타이머 스타일 */
+        .timer-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            font-weight: bold;
+            color: #2c3e50;
+            background-color: #f8f9fa;
+            border: 3px solid #b2bec3;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            width: 80%;
+            box-sizing: border-box;
+        }
+        .timer-input {
+            font-size: 64px;
+            font-weight: bold;
+            width: 90px;
+            border: none;
+            background: transparent;
+            text-align: center;
+            color: #2c3e50;
+            font-family: inherit;
+        }
+        .timer-input:focus {
+            outline: none;
+            background-color: #dfe6e9;
+            border-radius: 10px;
+        }
+        .timer-colon {
+            margin: 0 5px;
+            animation: blink 1s step-start infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+        
+        /* 버튼 제어 시스템 */
+        .timer-btn-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-large {
+            width: 100%;
+            padding: 18px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            color: white;
+            background-color: #0984e3;
+            box-shadow: 0 4px 6px rgba(9,132,227,0.2);
+            transition: all 0.2s;
+        }
+        .btn-large:hover { background-color: #074b83; }
+        
+        .btn-split-container {
+            display: none;
+            width: 100%;
+            gap: 10px;
+        }
+        .btn-split {
+            flex: 1;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            color: white;
+        }
+        .btn-pause { background-color: #e67e22; }
+        .btn-pause:hover { background-color: #d35400; }
+        .btn-t-reset { background-color: #7f8c8d; }
+        .btn-t-reset:hover { background-color: #95a5a6; }
+
+        /* 공통 액션 버튼 */
+        button.action-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+        .btn-pick {
+            background-color: #00cec9;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,206,201,0.2);
+        }
+        .btn-pick:hover { background-color: #00b894; }
+        .btn-pick:disabled { background-color: #b2bec3; cursor: not-allowed; }
+
+        /* 하단 제어 바 */
+        .bottom-bar {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 1400px;
+            display: flex;
+            justify-content: center;
+        }
+        .btn-reset {
+            background-color: #ffeaa7;
+            color: #d63031;
+            font-size: 16px;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+        .btn-reset:hover { background-color: #fab1a0; }
+    </style>
+</head>
+<body>
+
+    <h1>✨ 우리반 행복 교실 멀티 보드 ✨</h1>
+    
+    <div class="upload-bar">
+        <label for="file-upload">📂 학급 명단 파일 등록 (name.txt):</label>
+        <input type="file" id="file-upload" class="file-input" accept=".txt" onchange="readNameFile(this)">
+    </div>
+    
+    <div class="main-container">
+        <div class="section">
+            <div class="section-title">🎰 랜덤 명단 뽑기</div>
+            <div id="result-box">
+                <div id="message">명단 파일을 업로드해 주세요!</div>
+                <div id="name">-</div>
+            </div>
+            
+            <div class="info">
+                남은 학생 수: <strong id="count">0</strong>명 / 전체 <span id="total-count">0</span>명
+            </div>
+            
+            <button class="action-btn btn-pick" id="pick-btn" onclick="pickStudent()" disabled>🎉 학생 뽑기 🎉</button>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">⏱️ 선착순 번호판 (이름 클릭!)</div>
+            <div class="grid-container" id="grid-container">
+                </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">⏲️ 집중 타이머 (시간 수정 가능)</div>
+            
+            <div class="timer-display">
+                <input type="number" id="timer-min" class="timer-input" value="05" min="0" max="99" onchange="padInput(this)">
+                <span class="timer-colon">:</span>
+                <input type="number" id="timer-sec" class="timer-input" value="00" min="0" max="59" onchange="padInput(this)">
+            </div>
+
+            <div class="timer-btn-container">
+                <button id="btn-start" class="btn-large" onclick="startTimer()">▶️ 타이머 시작</button>
+                <div id="split-controls" class="btn-split-container">
+                    <button id="btn-pause" class="btn-split btn-pause" onclick="pauseTimer()">⏸️ 일시정지</button>
+                    <button class="btn-split btn-t-reset" onclick="resetTimer()">🔄 타이머 리셋</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-bar">
+        <button class="btn-reset" onclick="resetAll()">🔄 명단 및 선착순 전체 초기화</button>
+    </div>
+
+<script>
+    // 동적으로 불러올 학생 명단 배열
+    let originalStudents = [];
+    let pickList = [];
+    let currentRank = 1;
+
+    // 타이머 변수
+    let countdown;
+    let totalSeconds = 300;
+    let isPaused = false;
+
+    // [핵심 변경] 파일 읽기 함수
+    function readNameFile(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const text = e.target.result;
+            
+            // 줄바꿈 또는 쉼표를 기준으로 글자를 나누고 빈칸 제거
+            originalStudents = text.split(/[\n,]+/)
+                                   .map(name => name.trim())
+                                   .filter(name => name.length > 0);
+            
+            if (originalStudents.length === 0) {
+                alert("파일에 유효한 이름이 없습니다. 다시 확인해 주세요.");
+                return;
+            }
+
+            // 새 명단으로 프로그램 전면 세팅
+            resetAll();
+        };
+        reader.readAsText(file, "UTF-8"); // 한글 깨짐 방지
+    }
+
+    // 선착순 판 그리드 생성
+    function createGrid() {
+        const container = document.getElementById('grid-container');
+        container.innerHTML = '';
+        
+        if (originalStudents.length === 0) {
+            container.innerHTML = '<div style="color:#b2bec3; grid-column:span 3; text-align:center; margin-top:20px;">파일을 업로드하면<br>명단 버튼이 생성됩니다.</div>';
+            return;
+        }
+
+        originalStudents.forEach((student, index) => {
+            const button = document.createElement('button');
+            button.className = 'student-btn';
+            button.id = `student-${index}`;
+            button.innerHTML = `<span>${student}</span>`;
+            button.onclick = () => clickOrder(button);
+            container.appendChild(button);
+        });
+    }
+
+    // 1. 랜덤 뽑기 기능
+    function updateCount() {
+        document.getElementById('count').innerText = pickList.length;
+        document.getElementById('total-count').innerText = originalStudents.length;
+    }
+
+    function pickStudent() {
+        if (pickList.length === 0) {
+            alert("모든 학생이 뽑혔습니다!");
+            return;
+        }
+        const randomIndex = Math.floor(Math.random() * pickList.length);
+        const pickedName = pickList.splice(randomIndex, 1)[0];
+
+        document.getElementById('message').innerText = "🥳 당첨을 축하합니다! 🥳";
+        document.getElementById('name').innerText = pickedName;
+        updateCount();
+
+        if (pickList.length === 0) {
+            document.getElementById('pick-btn').disabled = true;
+            document.getElementById('message').innerText = "모든 학생을 다 뽑았습니다! 👏";
+        }
+    }
+
+    // 2. 선착순 번호 기능
+    function clickOrder(btn) {
+        if (btn.classList.contains('active')) return;
+        btn.classList.add('active');
+        const badge = document.createElement('div');
+        badge.className = 'rank-badge';
+        badge.innerText = `${currentRank}번`;
+        btn.appendChild(badge);
+        currentRank++;
+    }
+
+    // 3. 타이머 기능들
+    function padInput(input) {
+        if(input.value.length === 1) input.value = "0" + input.value;
+        if(input.value === "") input.value = "00";
+    }
+
+    function toggleInputDisabled(disabled) {
+        document.getElementById('timer-min').disabled = disabled;
+        document.getElementById('timer-sec').disabled = disabled;
+    }
+
+    function startTimer() {
+        const min = parseInt(document.getElementById('timer-min').value) || 0;
+        const sec = parseInt(document.getElementById('timer-sec').value) || 0;
+        
+        if (!isPaused) {
+            totalSeconds = (min * 60) + sec;
+        }
+
+        if (totalSeconds <= 0) {
+            alert("시간을 설정해 주세요!");
+            return;
+        }
+
+        document.getElementById('btn-start').style.display = 'none';
+        document.getElementById('split-controls').style.display = 'flex';
+        toggleInputDisabled(true);
+
+        isPaused = false;
+        clearInterval(countdown);
+
+        countdown = setInterval(() => {
+            if (totalSeconds <= 0) {
+                clearInterval(countdown);
+                playAlarm();
+                alert("⏱️ 설정한 시간이 종료되었습니다!");
+                resetTimer();
+                return;
+            }
+            totalSeconds--;
+            
+            const displayMin = Math.floor(totalSeconds / 60);
+            const displaySec = totalSeconds % 60;
+            document.getElementById('timer-min').value = String(displayMin).padStart(2, '0');
+            document.getElementById('timer-sec').value = String(displaySec).padStart(2, '0');
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        clearInterval(countdown);
+        isPaused = true;
+        document.getElementById('btn-start').style.display = 'block';
+        document.getElementById('btn-start').innerText = '▶️ 계속 진행';
+        document.getElementById('split-controls').style.display = 'none';
+    }
+
+    // 타이머만 개별 리셋
+    function resetTimer() {
+        clearInterval(countdown);
+        isPaused = false;
+        toggleInputDisabled(false);
+        document.getElementById('timer-min').value = "05";
+        document.getElementById('timer-sec').value = "00";
+        document.getElementById('btn-start').style.display = 'block';
+        document.getElementById('btn-start').innerText = '▶️ 타이머 시작';
+        document.getElementById('split-controls').style.display = 'none';
+    }
+
+    function playAlarm() {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if(audioCtx) {
+            const oscillator = audioCtx.createOscillator();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+            oscillator.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 1);
+        }
+    }
+
+    // 4. 명단 기준 초기화 및 갱신 함수
+    function resetAll() {
+        pickList = [...originalStudents];
+        
+        if(originalStudents.length > 0) {
+            document.getElementById('message').innerText = "버튼을 눌러 학생을 뽑아주세요!";
+            document.getElementById('pick-btn').disabled = false;
+        } else {
+            document.getElementById('message').innerText = "명단 파일을 업로드해 주세요!";
+            document.getElementById('pick-btn').disabled = true;
+        }
+        
+        document.getElementById('name').innerText = "-";
+        updateCount();
+        currentRank = 1;
+        createGrid();
+    }
+
+    // 최초 뷰 세팅
+    createGrid();
+</script>
+
+</body>
+</html>
